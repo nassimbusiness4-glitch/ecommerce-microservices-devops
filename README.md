@@ -11,7 +11,7 @@ Le code de l'application n'est pas le mien : mon travail porte sur tout ce qui p
 
 ## Mon travail DevOps (en cours)
 
-- [ ] Préparation de l'environnement de travail (AWS, IAM, EC2)
+- [x] Préparation de l'environnement de travail : compte AWS, utilisateur IAM, instance EC2 Ubuntu 24.04, installation de Docker, kubectl et Terraform
 - [ ] Conteneurisation des services (Docker)
 - [ ] Lancement local de l'application (Docker Compose)
 - [ ] Déploiement sur Kubernetes
