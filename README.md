@@ -15,7 +15,7 @@ Schéma des services et de leurs liens : [docs/architecture.md](docs/architectur
 
 - [x] Préparation de l'environnement de travail : compte AWS, utilisateur IAM, instance EC2 Ubuntu 24.04, installation de Docker, kubectl et Terraform
 - [x] Lancement local de l'application (Docker Compose) : 26 conteneurs sur l'EC2
-- [ ] Conteneurisation des services (Docker) : [Product Catalog](services/product-catalog/) ✅ · Frontend · Recommendation
+- [x] Conteneurisation de services Go, Java et Python : [Product Catalog](services/product-catalog/) (Go) · [Ad](services/ad/) (Java) · [Recommendation](services/recommendation/) (Python)
 - [ ] Déploiement sur Kubernetes
 - [ ] Infrastructure AWS
 - [ ] Automatisation (CI/CD)
