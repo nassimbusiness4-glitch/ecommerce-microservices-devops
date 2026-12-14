@@ -1,0 +1,9 @@
+# Terraform : provider téléchargé (lourd, chacun le récupère avec terraform init)
+.terraform/
+
+# Terraform : le state (le carnet), sensible : il vit dans S3, jamais dans Git
+*.tfstate
+*.tfstate.*
+
+# Terraform : fichiers de valeurs, qui peuvent contenir des secrets
+*.tfvars

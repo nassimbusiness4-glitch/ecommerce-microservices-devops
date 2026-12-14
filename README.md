@@ -17,7 +17,7 @@ Schéma des services et de leurs liens : [docs/architecture.md](docs/architectur
 - [x] Lancement local de l'application (Docker Compose) : 26 conteneurs sur l'EC2
 - [x] Conteneurisation de services Go, Java et Python : [Product Catalog](services/product-catalog/) (Go) · [Ad](services/ad/) (Java) · [Recommendation](services/recommendation/) (Python)
 - [ ] Déploiement sur Kubernetes
-- [ ] Infrastructure AWS
+- [ ] Infrastructure AWS avec Terraform (en cours) : [backend du state](eks/backend/) prêt (bucket S3 + verrou natif S3)
 - [ ] Automatisation (CI/CD)
 
 ## Lancer le projet en local (sur une EC2)
