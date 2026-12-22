@@ -16,8 +16,9 @@ Schéma des services et de leurs liens : [docs/architecture.md](docs/architectur
 - [x] Préparation de l'environnement de travail : compte AWS, utilisateur IAM, instance EC2 Ubuntu 24.04, installation de Docker, kubectl et Terraform
 - [x] Lancement local de l'application (Docker Compose) : 26 conteneurs sur l'EC2
 - [x] Conteneurisation de services Go, Java et Python : [Product Catalog](services/product-catalog/) (Go) · [Ad](services/ad/) (Java) · [Recommendation](services/recommendation/) (Python)
-- [ ] Déploiement sur Kubernetes
 - [x] Infrastructure AWS avec Terraform ([eks/](eks/)) : VPC sur 3 zones (sous-réseaux publics et privés, NAT Gateway), cluster EKS 1.36 avec node group, [state distant](eks/backend/) dans S3 avec verrou natif
+- [x] Déploiement des microservices sur Amazon EKS, exposition par un Service LoadBalancer, installation de l'AWS Load Balancer Controller (IRSA) : [procédure](docs/deploiement-eks.md)
+- [ ] Exposition par Ingress (Application Load Balancer) et nom de domaine
 - [ ] Automatisation (CI/CD)
 
 ## Lancer le projet en local (sur une EC2)
