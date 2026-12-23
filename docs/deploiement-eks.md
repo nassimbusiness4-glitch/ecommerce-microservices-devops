@@ -68,7 +68,7 @@ L'application est accessible sur `http://<EXTERNAL-IP>:8080` après quelques min
 | ![Panier](images/boutique-eks-loadbalancer-panier.png) | ![Commande](images/boutique-eks-commande-ok.png) |
 
 **Limites de cette méthode :** configuration du load balancer hors de Kubernetes (HTTPS, règles), un load balancer facturé par Service exposé,
-et accès possible par l'adresse IP brute. D'où le passage à un **Ingress** (étape suivante).
+et accès possible par l'adresse IP brute. D'où le passage à un **Ingress** (étape 5).
 
 ## 4. Installer l'AWS Load Balancer Controller (Ingress controller)
 
@@ -106,14 +106,56 @@ helm install aws-load-balancer-controller eks/aws-load-balancer-controller -n ku
 kubectl get pods -n kube-system         # 2 pods aws-load-balancer-controller en Running
 ```
 
-## 5. Nettoyage
+## 5. Exposer l'application avec un Ingress (Application Load Balancer)
+
+Le Service `frontendproxy` reste en `ClusterIP`. Une ressource Ingress décrit la règle d'entrée ; l'AWS Load Balancer Controller la lit
+et crée un Application Load Balancer.
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: frontend-proxy
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing   # ALB public
+    alb.ingress.kubernetes.io/target-type: ip            # trafic envoyé directement aux IP des pods
+spec:
+  ingressClassName: alb                                  # traité uniquement par le controller ALB
+  rules:
+    - host: example.com                                  # routage par nom d'hôte
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: opentelemetry-demo-frontendproxy
+                port:
+                  number: 8080
+```
+
+```bash
+kubectl apply -f ingress.yaml
+kubectl get ingress        # ADDRESS : k8s-default-frontend-<id>.us-east-1.elb.amazonaws.com, port 80
+```
+
+- `target-type: ip` permet de garder le Service en `ClusterIP` (le mode `instance` nécessiterait un `NodePort`).
+- Grâce à la règle `host`, l'ALB refuse les requêtes qui n'annoncent pas `example.com` : l'accès par l'IP ou par le nom technique de l'ALB renvoie une erreur 404.
+- **Test sans domaine :** `example.com` n'étant pas un domaine possédé, la résolution est simulée sur le poste de test, dans le fichier `hosts`
+  (`C:\Windows\System32\drivers\etc\hosts`) : `<IP de l'ALB>   example.com`, IP obtenue avec `nslookup` sur l'adresse de l'ALB.
+  En production, on crée un enregistrement DNS (CNAME vers le nom de l'ALB) chez le fournisseur du domaine.
+
+![Boutique servie via l'Ingress sur example.com](images/boutique-eks-ingress-example-com.png)
+
+## 6. Nettoyage
 
 Certaines ressources sont créées hors de Terraform (par Kubernetes ou par eksctl). Elles doivent être supprimées
 **avant** `terraform destroy`, sinon le VPC reste utilisé et la destruction échoue.
 
-1. `kubectl delete -f complete-deploy.yaml` : supprime les Services, donc le load balancer créé par Kubernetes.
-2. `eksctl delete iamserviceaccount --cluster nassimops-eks --namespace kube-system --name aws-load-balancer-controller` : supprime le rôle IAM (pile CloudFormation).
-3. `terraform destroy` depuis `eks/`.
-4. Supprimer le fournisseur OIDC du cluster dans IAM (*Identity providers*).
+1. `kubectl delete -f ingress.yaml` : le controller supprime l'ALB.
+2. `kubectl delete -f complete-deploy.yaml` : supprime les Services (et un éventuel load balancer de Service).
+3. `eksctl delete iamserviceaccount --cluster nassimops-eks --namespace kube-system --name aws-load-balancer-controller` : supprime le rôle IAM (pile CloudFormation).
+4. `terraform destroy` depuis `eks/`.
+5. Supprimer le fournisseur OIDC du cluster dans IAM (*Identity providers*).
 
 La policy IAM `AWSLoadBalancerControllerIAMPolicy` est conservée : elle est réutilisable et sans coût.
