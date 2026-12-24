@@ -19,8 +19,9 @@ Schéma des services et de leurs liens : [docs/architecture.md](docs/architectur
 - [x] Infrastructure AWS avec Terraform ([eks/](eks/)) : VPC sur 3 zones (sous-réseaux publics et privés, NAT Gateway), cluster EKS 1.36 avec node group, [state distant](eks/backend/) dans S3 avec verrou natif
 - [x] Déploiement des microservices sur Amazon EKS, exposition par un Service LoadBalancer, installation de l'AWS Load Balancer Controller (IRSA) : [procédure](docs/deploiement-eks.md)
 - [x] Exposition par Ingress : Application Load Balancer créé par le controller, routage par nom d'hôte ([procédure](docs/deploiement-eks.md#5-exposer-lapplication-avec-un-ingress-application-load-balancer))
-- [ ] Nom de domaine réel (DNS)
+- [x] Nom de domaine réel : délégation DNS à Route 53, enregistrement A Alias vers l'ALB, boutique sur `www.nassim-devops.xyz` ([procédure](docs/deploiement-eks.md#6-nom-de-domaine-réel-avec-route-53))
 - [ ] Automatisation (CI/CD)
+- [ ] HTTPS : certificat ACM sur l'ALB, redirection HTTP vers HTTPS
 
 ## Lancer le projet en local (sur une EC2)
 

@@ -147,7 +147,32 @@ kubectl get ingress        # ADDRESS : k8s-default-frontend-<id>.us-east-1.elb.a
 
 ![Boutique servie via l'Ingress sur example.com](images/boutique-eks-ingress-example-com.png)
 
-## 6. Nettoyage
+## 6. Nom de domaine réel avec Route 53
+
+Le domaine `nassim-devops.xyz` est enregistré chez GoDaddy ; sa gestion DNS est déléguée à Amazon Route 53.
+
+1. **Zone hébergée publique** `nassim-devops.xyz` dans Route 53 : AWS attribue 4 serveurs de noms (`ns-…awsdns-…`).
+2. **Délégation** : chez le registrar (GoDaddy, *Serveurs de noms*), remplacement des serveurs par défaut par les 4 serveurs Route 53.
+   Les enregistrements DNS restés chez GoDaddy ne sont alors plus utilisés.
+3. **Enregistrement** `www`, type **A Alias**, cible : l'ALB créé par l'Ingress (un Alias suit le nom de l'ALB, dont les IP peuvent changer).
+4. **Ingress** : `host: www.nassim-devops.xyz`, identique au nom de l'enregistrement DNS, puis `kubectl apply -f ingress.yaml`.
+
+Vérifications :
+
+```bash
+nslookup -type=NS nassim-devops.xyz       # doit renvoyer les serveurs awsdns (délégation propagée)
+nslookup www.nassim-devops.xyz            # doit renvoyer les IP de l'ALB
+kubectl logs -n kube-system <pod aws-load-balancer-controller> | grep nassim-devops
+                                          # règle ALB : host-header www.nassim-devops.xyz, path-pattern /*
+```
+
+Si le DNS n'est pas encore propagé (jusqu'à 48 h), la configuration peut être testée en forçant la résolution :
+`curl --resolve www.nassim-devops.xyz:80:<IP de l'ALB> http://www.nassim-devops.xyz`.
+
+Résultat : la boutique est accessible sur `http://www.nassim-devops.xyz`.
+Évolution prévue : HTTPS avec un certificat ACM attaché à l'ALB (annotations de l'Ingress) et redirection HTTP vers HTTPS.
+
+## 7. Nettoyage
 
 Certaines ressources sont créées hors de Terraform (par Kubernetes ou par eksctl). Elles doivent être supprimées
 **avant** `terraform destroy`, sinon le VPC reste utilisé et la destruction échoue.
@@ -157,5 +182,7 @@ Certaines ressources sont créées hors de Terraform (par Kubernetes ou par eksc
 3. `eksctl delete iamserviceaccount --cluster nassimops-eks --namespace kube-system --name aws-load-balancer-controller` : supprime le rôle IAM (pile CloudFormation).
 4. `terraform destroy` depuis `eks/`.
 5. Supprimer le fournisseur OIDC du cluster dans IAM (*Identity providers*).
+
+6. Chez le registrar : rétablir les serveurs de noms par défaut ; dans Route 53 : supprimer l'enregistrement `www` puis la zone hébergée.
 
 La policy IAM `AWSLoadBalancerControllerIAMPolicy` est conservée : elle est réutilisable et sans coût.
