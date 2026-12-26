@@ -31,7 +31,7 @@ spec:
       serviceAccountName: opentelemetry-demo
       containers:
         - name: productcatalogservice
-          image: nassimops/product-catalog:initial
+          image: nassimops/product-catalog:51993478690
           imagePullPolicy: IfNotPresent
           ports:
             
