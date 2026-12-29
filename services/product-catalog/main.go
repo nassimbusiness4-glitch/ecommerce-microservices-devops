@@ -1,3 +1,4 @@
+// Test de la chaîne CI/CD complète
 // Copyright The OpenTelemetry Authors
 // SPDX-License-Identifier: Apache-2.0
 package main
