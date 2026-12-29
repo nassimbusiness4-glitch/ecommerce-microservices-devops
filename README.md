@@ -20,7 +20,7 @@ Schéma des services et de leurs liens : [docs/architecture.md](docs/architectur
 - [x] Déploiement des microservices sur Amazon EKS, exposition par un Service LoadBalancer, installation de l'AWS Load Balancer Controller (IRSA) : [procédure](docs/deploiement-eks.md)
 - [x] Exposition par Ingress : Application Load Balancer créé par le controller, routage par nom d'hôte ([procédure](docs/deploiement-eks.md#5-exposer-lapplication-avec-un-ingress-application-load-balancer))
 - [x] Nom de domaine réel : délégation DNS à Route 53, enregistrement A Alias vers l'ALB, boutique sur `www.nassim-devops.xyz` ([procédure](docs/deploiement-eks.md#6-nom-de-domaine-réel-avec-route-53))
-- [ ] Automatisation (CI/CD)
+- [x] CI/CD du service Product Catalog : GitHub Actions (build, tests, analyse statique, image Docker, mise à jour du manifeste) et déploiement GitOps avec Argo CD sur EKS ([procédure](docs/ci-cd.md))
 - [ ] HTTPS : certificat ACM sur l'ALB, redirection HTTP vers HTTPS
 
 ## Lancer le projet en local (sur une EC2)
