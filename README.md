@@ -11,17 +11,49 @@ Le code de l'application n'est pas le mien : mon travail porte sur tout ce qui p
 
 Schéma des services et de leurs liens : [docs/architecture.md](docs/architecture.md)
 
-## Mon travail DevOps (en cours)
+## Architecture
 
-- [x] Préparation de l'environnement de travail : compte AWS, utilisateur IAM, instance EC2 Ubuntu 24.04, installation de Docker, kubectl et Terraform
-- [x] Lancement local de l'application (Docker Compose) : 26 conteneurs sur l'EC2
-- [x] Conteneurisation de services Go, Java et Python : [Product Catalog](services/product-catalog/) (Go) · [Ad](services/ad/) (Java) · [Recommendation](services/recommendation/) (Python)
-- [x] Infrastructure AWS avec Terraform ([eks/](eks/)) : VPC sur 3 zones (sous-réseaux publics et privés, NAT Gateway), cluster EKS 1.36 avec node group, [state distant](eks/backend/) dans S3 avec verrou natif
-- [x] Déploiement des microservices sur Amazon EKS, exposition par un Service LoadBalancer, installation de l'AWS Load Balancer Controller (IRSA) : [procédure](docs/deploiement-eks.md)
-- [x] Exposition par Ingress : Application Load Balancer créé par le controller, routage par nom d'hôte ([procédure](docs/deploiement-eks.md#5-exposer-lapplication-avec-un-ingress-application-load-balancer))
-- [x] Nom de domaine réel : délégation DNS à Route 53, enregistrement A Alias vers l'ALB, boutique sur `www.nassim-devops.xyz` ([procédure](docs/deploiement-eks.md#6-nom-de-domaine-réel-avec-route-53))
-- [x] CI/CD du service Product Catalog : GitHub Actions (build, tests, analyse statique, image Docker, mise à jour du manifeste) et déploiement GitOps avec Argo CD sur EKS ([procédure](docs/ci-cd.md))
-- [ ] HTTPS : certificat ACM sur l'ALB, redirection HTTP vers HTTPS
+```
+Développeur ──► Pull request GitHub
+                     │
+                     ▼
+        GitHub Actions (CI) : build, tests, analyse statique, image Docker
+                     │                         │
+                     ▼                         ▼
+     Docker Hub (image versionnée)    Git : manifeste Kubernetes mis à jour
+                                               │
+                                               ▼
+                                   Argo CD (CD, GitOps)
+                                               │
+                                               ▼
+   Amazon EKS (VPC 3 zones, Terraform) ──► Ingress / ALB ──► www.nassim-devops.xyz (Route 53)
+```
+
+## Ce que j'ai mis en place
+
+| Domaine | Réalisation | Détail |
+|---|---|---|
+| Conteneurisation | Dockerfiles de services Go, Java et Python, dont un multi-stage | [Product Catalog](services/product-catalog/) · [Ad](services/ad/) · [Recommendation](services/recommendation/) |
+| Infrastructure as Code | Terraform en modules : VPC sur 3 zones (sous-réseaux publics et privés, NAT Gateway), cluster EKS avec node group, state distant dans S3 avec verrou natif | [eks/](eks/) · [backend](eks/backend/) |
+| Kubernetes sur EKS | Déploiement des microservices, AWS Load Balancer Controller (IRSA), Ingress avec Application Load Balancer | [procédure](docs/deploiement-eks.md) |
+| DNS | Délégation du domaine à Route 53, enregistrement A Alias vers l'ALB | [procédure](docs/deploiement-eks.md#6-nom-de-domaine-réel-avec-route-53) |
+| CI/CD | GitHub Actions (build, tests, analyse statique, image, mise à jour du manifeste) et déploiement GitOps avec Argo CD, validé de bout en bout | [procédure](docs/ci-cd.md) |
+
+L'environnement AWS est un environnement de démonstration : il est recréé avec Terraform pour chaque session de travail,
+puis détruit, afin de maîtriser les coûts.
+
+## Sécurité
+
+- Aucun identifiant dans le dépôt : secrets GitHub pour la CI, Personal Access Token Docker Hub à durée limitée, state Terraform exclu de Git.
+- Moindre privilège : rôle IAM dédié au controller ALB via IRSA ; droit d'écriture accordé au seul job CI qui en a besoin.
+- Nœuds Kubernetes dans des sous-réseaux privés ; seul le load balancer est exposé à Internet.
+- Analyse statique du code à chaque pull request.
+
+## Pistes d'amélioration
+
+- HTTPS : certificat ACM sur l'ALB et redirection HTTP vers HTTPS.
+- Protection de la branche `main` : merge uniquement si tous les contrôles de la CI sont au vert.
+- Bloquer la mise à jour du manifeste tant que l'analyse statique échoue (`needs: [build, code-quality, docker]`).
 
 ## Lancer le projet en local (sur une EC2)
 
